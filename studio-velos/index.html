@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio de posts vélo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, workshop-precise, calm
+   IDEA a race-number bib / frame decal sheet: condensed jersey lettering, one signal colour
+   PICTURE the live Instagram carousel (4:5 slides) rendered from the bike sheet
+   COLOUR white / carbon #141518, signal orange #ff4b1f, sand #d8cbb3 as support
+   TYPE Barlow Condensed 800 for names and prices + Inter for text
+   LAYOUT laptop: fleet list | carousel + caption | sheet; 720px: fleet strip on top, two columns; phone: fleet, carousel, sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#141518,#f2f2f0);--mut:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e3e0,#2a2c31);--panel:light-dark(#f6f5f2,#17191c);--acc:#ff4b1f;--carbon:#141518;--sand:#d8cbb3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Arial Narrow,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+header{background:var(--carbon);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,4vw,44px)}
+header h1 span{color:var(--acc)}
+.sync{font-size:13px;color:#c9cbd0}
+.sum{display:flex;gap:22px;flex-wrap:wrap}
+.sum b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif;color:#fff}
+.sum small{font-size:13px;color:#c9cbd0}
+main{display:grid;gap:20px;padding:20px max(4vw,16px) 48px;max-width:1440px;margin:0 auto;grid-template-columns:240px minmax(0,1fr) 390px;grid-template-areas:"parc prev form"}
+#parc{grid-area:parc}#prev{grid-area:prev}#form{grid-area:form}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"parc parc" "prev form"}#list{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px}#list button{flex:0 0 200px}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"parc" "prev" "form"}}
+h2{font-size:26px;margin-bottom:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+#list{display:grid;gap:8px}
+.bk{all:unset;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.bk:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bk[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.bk .dot{width:10px;height:10px;border-radius:50%}
+.bk .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .p{font:800 18px "Barlow Condensed",sans-serif;white-space:nowrap}
+.bk .s{grid-column:2/4;font-size:13px;color:var(--mut)}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.car img{flex:0 0 min(78%,440px);aspect-ratio:4/5;width:min(78%,440px);scroll-snap-align:start;border-radius:6px;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+textarea{width:100%;min-height:300px;font:15px/1.5 Inter,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.grid .w{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.ph figure{margin:0;position:relative}
+.ph img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}
+.ph figure div{display:flex;justify-content:space-between;margin-top:2px}
+.ph button{all:unset;cursor:pointer;font-size:13px;padding:4px 6px;color:var(--mut)}
+.ph .c{position:absolute;top:4px;left:4px;background:var(--acc);color:#fff;font-size:11px;padding:1px 5px;border-radius:4px}
+.ok{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:#1f7a4d;border-radius:4px;padding:2px 8px}
+.banner{background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--bg));border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.car img{flex-basis:86%;width:86%}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="brandT">Seconde <span>Échappée</span></h1>
+    <div class="sync" id="sync">Chargement…</div>
+  </div>
+  <div class="sum" id="sum"></div>
+</header>
+<main>
+  <section id="parc">
+    <h2>Le parc</h2>
+    <div id="list"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="add">Ajouter un vélo</button></div>
+    <details>
+      <summary>Avant de publier</summary>
+      <ul>
+        <li>Fond neutre : aucune fenêtre, façade ni rue reconnaissable.</li>
+        <li>Ne jamais géolocaliser le post ni publier en direct depuis chez vous.</li>
+        <li>Un ou deux vélos à la fois, jamais le stock entier.</li>
+        <li>Paiement reçu et vérifié avant toute remise, jamais à domicile.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="prev">
+    <div class="ctl">
+      <h2 style="margin:0">Le carrousel</h2>
+      <div class="row">
+        <button class="btn" id="pv" aria-label="Diapositive précédente">←</button>
+        <button class="btn" id="nx" aria-label="Diapositive suivante">→</button>
+        <button class="btn pri" id="dlb">Télécharger les images</button>
+      </div>
+    </div>
+    <div class="car" id="car" tabindex="0" aria-label="Aperçu du carrousel Instagram"></div>
+    <p class="note" id="dlnote">Format Instagram 1080 × 1350. Métadonnées et GPS retirés de chaque image.</p>
+    <div class="ctl" style="margin-top:20px">
+      <h2 style="margin:0">La légende</h2>
+      <div class="row">
+        <button class="btn" id="ai" hidden>Réécrire avec Claude</button>
+        <button class="btn" id="regen">Régénérer</button>
+        <button class="btn pri" id="copy">Copier</button>
+      </div>
+    </div>
+    <textarea id="cap" aria-label="Légende du post"></textarea>
+    <p class="note" id="capnote">Modifiable librement. « Régénérer » repart de la fiche.</p>
+  </section>
+
+  <section id="form">
+    <h2>La fiche</h2>
+    <div class="panel">
+      <div id="ban"></div>
+      <div class="grid">
+        <label>Marque<input id="f-marque"></label>
+        <label>Modèle<input id="f-modele"></label>
+        <label>Type<select id="f-type"><option value="route">Route</option><option value="gravel">Gravel</option></select></label>
+        <label>Année<input id="f-annee" inputmode="numeric"></label>
+        <label>Taille<input id="f-taille"></label>
+        <label>Cadre<select id="f-cadre"><option>Carbone</option><option>Aluminium</option><option>Titane</option><option>Acier</option></select></label>
+        <label class="w">Transmission<input id="f-groupe"></label>
+        <label class="w">Roues<input id="f-roues"></label>
+        <label>Poids (kg)<input id="f-poids" inputmode="decimal"></label>
+        <label>Kilométrage<input id="f-km" inputmode="numeric"></label>
+        <label class="w">État<select id="f-etat"><option>Comme neuf</option><option>Très bon état</option><option>Bon état</option><option>État correct</option></select></label>
+        <label class="w">Entretien et historique<input id="f-entretien"></label>
+        <label>Prix de vente (€)<input id="f-prix" inputmode="numeric"></label>
+        <label>Prix d'achat (€)<input id="f-achat" inputmode="numeric"></label>
+        <label class="w">Statut<select id="f-statut"><option value="stock">En stock</option><option value="publie">Publié</option><option value="reserve">Réservé</option><option value="vendu">Vendu</option></select></label>
+      </div>
+      <hr>
+      <label>Photos (la première sert de couverture)</label>
+      <div class="ph" id="ph"></div>
+      <div class="row">
+        <label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px" for="file">Ajouter des photos</label>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <span id="phok"></span>
+      </div>
+      <p class="note">Les photos sont recadrées et réenregistrées : les données GPS et EXIF ne quittent jamais l'appareil.</p>
+      <hr>
+      <div class="grid">
+        <label>Nom de la marque<input id="s-nom"></label>
+        <label>Ambiance<select id="s-amb"><option value="carbone">Carbone</option><option value="craie">Craie</option><option value="gravier">Gravier</option></select></label>
+      </div>
+      <hr>
+      <div class="row"><button class="btn" id="del">Supprimer ce vélo</button><span class="note" id="delq" style="margin:0"></span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const AMB={carbone:{bg:'#141518',ink:'#ffffff',acc:'#ff4b1f',mut:'#9a9ca3'},craie:{bg:'#ffffff',ink:'#141518',acc:'#ff4b1f',mut:'#6b6e75'},gravier:{bg:'#d8cbb3',ink:'#1d1b17',acc:'#b8321a',mut:'#6d6352'}};
+const ST={stock:['En stock','#8a8d94'],publie:['Publié','#ff4b1f'],reserve:['Réservé','#d69a00'],vendu:['Vendu','#1f7a4d']};
+const FIELDS=['marque','modele','type','annee','taille','cadre','groupe','roues','poids','km','etat','entretien','prix','achat','statut'];
+const SAMPLES=[
+ {id:'b-ex1',sample:true,marque:'Canyon',modele:'Ultimate CF SL 8',type:'route',annee:'2022',taille:'M (56)',cadre:'Carbone',groupe:'Shimano Ultegra 11v, freins à disque',roues:'DT Swiss P1800, pneus Continental GP5000',poids:'8,1',km:'4200',etat:'Très bon état',entretien:'Révisé en atelier, chaîne et plaquettes neuves',prix:'1900',achat:'1750',statut:'publie',photos:[]},
+ {id:'b-ex2',sample:true,marque:'Specialized',modele:'Crux Comp',type:'gravel',annee:'2023',taille:'54',cadre:'Carbone',groupe:'SRAM Rival XPLR AXS 1×12',roues:'Roval Terra C, pneus Pathfinder 42 mm',poids:'8,9',km:'1800',etat:'Comme neuf',entretien:'Tubeless refait, purge des freins faite',prix:'2400',achat:'2150',statut:'stock',photos:[]}];
+const $=id=>document.getElementById(id);
+let bikes=[],cur=null,set={nom:'Seconde Échappée',amb:'carbone'};
+let db=null,uid=null,assets=null,dl=null,sample=null,col=null;
+const local=new Map(); // photo id -> object URL for unsynced photos
+const saveT={};let renderT=null,slides=[];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))||0;
+const eur=v=>num(v)?num(v).toLocaleString('fr-FR')+' €':'—';
+const title=b=>[b.marque,b.modele].filter(Boolean).join(' ')||'Vélo sans nom';
+const purl=p=>p.id&&!local.has(p.id)?'/_blob/'+p.id:local.get(p.id)||p.url;
+
+function sync(t){$('sync').textContent=t}
+function persistLocal(){try{localStorage.setItem('sv-bikes',JSON.stringify(bikes.map(b=>({...b,photos:b.photos.filter(p=>!local.has(p.id))}))));localStorage.setItem('sv-set',JSON.stringify(set))}catch(e){}}
+function save(b){
+  persistLocal();
+  if(!col)return;
+  clearTimeout(saveT[b.id]);
+  saveT[b.id]=setTimeout(async()=>{
+    try{const {sample:_,...body}=b;await col.doc(b.id).set({...body,photos:b.photos.filter(p=>!local.has(p.id))});sync('Enregistré sur votre compte · synchronisé ordinateur et téléphone')}
+    catch(e){sync('Enregistré sur cet appareil seulement ('+(e.code||'erreur')+')')}
+  },700);
+}
+async function saveSet(){persistLocal();if(col)try{await col.doc('settings').set(set)}catch(e){}}
+
+function renderSum(){
+  const live=bikes.filter(b=>b.statut!=='vendu');
+  const val=live.reduce((s,b)=>s+num(b.prix),0),mg=live.reduce((s,b)=>s+num(b.prix)-num(b.achat),0);
+  $('sum').innerHTML=[[live.length,'vélos à vendre'],[eur(val),'valeur affichée'],[eur(mg),'marge visée']].map(([a,b])=>`<div><b>${esc(a)}</b><small>${b}</small></div>`).join('');
+  const n=set.nom.trim().split(' ');$('brandT').innerHTML=esc(n.slice(0,-1).join(' '))+(n.length>1?' ':'')+'<span>'+esc(n.at(-1))+'</span>';
+}
+function renderList(){
+  $('list').innerHTML=bikes.map(b=>`<button class="bk" data-id="${esc(b.id)}" aria-current="${b===cur}"><span class="dot" style="background:${ST[b.statut]?.[1]||'#888'}"></span><span class="n">${esc(title(b))}</span><span class="p">${esc(eur(b.prix))}</span><span class="s">${esc(ST[b.statut]?.[0]||'')} · ${b.type==='gravel'?'Gravel':'Route'} · ${esc(b.taille||'?')}${b.sample?' · exemple':''}</span></button>`).join('')||'<p class="note">Aucun vélo. Ajoutez le premier.</p>';
+}
+function fillForm(){
+  const on=!!cur;$('form').style.opacity=on?1:.5;
+  FIELDS.forEach(f=>{const el=$('f-'+f);el.value=cur?.[f]??'';el.disabled=!on});
+  $('ban').innerHTML=cur?.sample?'<div class="banner">Fiche d\'exemple : remplacez les valeurs par celles d\'un de vos vélos, ou supprimez-la.</div>':'';
+  $('s-nom').value=set.nom;$('s-amb').value=set.amb;$('delq').textContent='';
+  renderPh();
+}
+function renderPh(){
+  const ps=cur?.photos||[];
+  $('ph').innerHTML=ps.map((p,i)=>`<figure><img src="${esc(purl(p))}" alt="Photo ${i+1}">${i?'':'<span class="c">Couverture</span>'}<div><button data-a="l" data-i="${i}" aria-label="Avancer">←</button><button data-a="x" data-i="${i}" aria-label="Retirer">✕</button><button data-a="r" data-i="${i}" aria-label="Reculer">→</button></div></figure>`).join('');
+}
+function select(b){cur=b;renderList();fillForm();$('cap').value=caption(b);queue()}
+
+/* ---------- photos: re-encode = EXIF/GPS stripped ---------- */
+async function addPhotos(files){
+  if(!cur)return;let n=0;$('phok').textContent='Traitement…';
+  for(const f of files){
+    try{
+      const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+      const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+      const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+      c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+      let p;
+      if(assets){try{const a=await assets.upload(blob);p={id:a.id}}catch(e){}}
+      if(!p){const id='l'+Date.now()+n;local.set(id,URL.createObjectURL(blob));p={id}}
+      cur.photos.push(p);n++;
+    }catch(e){}
+  }
+  $('phok').innerHTML=n?`<span class="ok">${n} photo${n>1?'s':''} nettoyée${n>1?'s':''} : GPS retiré</span>`:'Format non lu';
+  if(n&&!assets)$('phok').innerHTML+=' <span class="note">(gardées le temps de la session)</span>';
+  delete cur.sample;save(cur);renderPh();renderList();queue();
+}
+
+/* ---------- slides ---------- */
+const W=1080,H=1350;
+const loadImg=u=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=u});
+function cover(x,img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+function fit(x,t,max,wd,weight=800){let s=max;do{x.font=`${weight} ${s}px "Barlow Condensed"`;s-=4}while(x.measureText(t).width>wd&&s>30);return s}
+function bikeArt(x,cx,cy,r,col,acc){
+  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=col;
+  const L=[cx-r*1.55,cy],R=[cx+r*1.55,cy],bb=[cx-r*.2,cy],st=[cx-r*.62,cy-r*1.35],hd=[cx+r*.95,cy-r*1.3];
+  x.lineWidth=r*.09;[L,R].forEach(([a,b])=>{x.beginPath();x.arc(a,b,r,0,7);x.stroke()});
+  x.lineWidth=r*.03;[L,R].forEach(([a,b])=>{for(let k=0;k<16;k++){const t=k*Math.PI/8;x.beginPath();x.moveTo(a,b);x.lineTo(a+Math.cos(t)*r*.95,b+Math.sin(t)*r*.95);x.stroke()}});
+  x.lineWidth=r*.11;x.strokeStyle=acc;x.beginPath();x.moveTo(...L);x.lineTo(...bb);x.lineTo(...st);x.lineTo(...L);x.moveTo(...bb);x.lineTo(...hd);x.lineTo(...st);x.moveTo(...hd);x.lineTo(...R);x.stroke();
+  x.strokeStyle=col;x.lineWidth=r*.09;x.beginPath();x.moveTo(st[0]-r*.08,st[1]-r*.2);x.lineTo(st[0]-r*.4,st[1]-r*.24);x.moveTo(hd[0],hd[1]);x.lineTo(hd[0]+r*.05,hd[1]-r*.22);x.quadraticCurveTo(hd[0]+r*.45,hd[1]-r*.3,hd[0]+r*.42,hd[1]+r*.05);x.stroke();
+  x.restore();
+}
+function mark(x,a,ink){x.font='800 40px "Barlow Condensed"';x.fillStyle=ink;x.textAlign='left';x.fillText(set.nom.toUpperCase(),64,92);x.fillStyle=a.acc;x.fillRect(64,108,64,6)}
+async function makeSlides(b){
+  await document.fonts.load('800 40px "Barlow Condensed"');await document.fonts.load('600 40px "Barlow Condensed"');await document.fonts.load('600 30px Inter');
+  const a=AMB[set.amb]||AMB.carbone,out=[];
+  const imgs=[];for(const p of b.photos){try{imgs.push(await loadImg(purl(p)))}catch(e){}}
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return [c,c.getContext('2d')]};
+  // 1 cover
+  {const [c,x]=mk();x.fillStyle=a.bg;x.fillRect(0,0,W,H);
+   if(imgs[0]){cover(x,imgs[0]);const g=x.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.82)');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,150)}
+   else{x.fillStyle=a.acc;x.globalAlpha=.08;x.fillRect(0,H*.62,W,H);x.globalAlpha=1;bikeArt(x,W/2,H*.5,180,a.ink,a.acc)}
+   const ink=imgs[0]?'#fff':a.ink;mark(x,a,ink);
+   if(num(b.prix)){x.font='800 64px "Barlow Condensed"';const t=eur(b.prix),w=x.measureText(t).width+56;x.fillStyle=a.acc;x.fillRect(W-64-w,52,w,92);x.fillStyle='#fff';x.textAlign='center';x.fillText(t,W-64-w/2,120)}
+   x.textAlign='left';x.fillStyle=imgs[0]?'#fff':a.mut;x.font='600 46px "Barlow Condensed"';x.fillText((b.marque||'').toUpperCase(),64,H-300);
+   x.fillStyle=ink;const s=fit(x,b.modele||'Modèle',140,W-128);x.fillText(b.modele||'Modèle',64,H-300+s*.95);
+   const chips=[b.taille&&'Taille '+b.taille,(b.groupe||'').split(',')[0],num(b.poids)&&String(b.poids).replace('.',',')+' kg'].filter(Boolean);
+   let cx=64;x.font='600 32px Inter';chips.forEach(t=>{const w=x.measureText(t).width+40;if(cx+w>W-64)return;x.strokeStyle=ink;x.lineWidth=3;x.strokeRect(cx,H-150,w,64);x.fillStyle=ink;x.fillText(t,cx+20,H-107);cx+=w+16});
+   out.push(c)}
+  // photos
+  imgs.slice(1,7).forEach(img=>{const [c,x]=mk();cover(x,img);x.font='800 34px "Barlow Condensed"';x.textAlign='right';x.fillStyle='rgba(0,0,0,.45)';const w=x.measureText(set.nom.toUpperCase()).width+40;x.fillRect(W-40-w,H-96,w,56);x.fillStyle='#fff';x.fillText(set.nom.toUpperCase(),W-60,H-56);out.push(c)});
+  // spec sheet
+  {const [c,x]=mk();x.fillStyle=a.bg;x.fillRect(0,0,W,H);mark(x,a,a.ink);
+   x.fillStyle=a.ink;x.textAlign='left';x.font='800 96px "Barlow Condensed"';x.fillText('Fiche technique',64,250);
+   const rows=[['Modèle',title(b)],['Année',b.annee],['Taille',b.taille],['Cadre',b.cadre],['Transmission',b.groupe],['Roues',b.roues],['Poids',num(b.poids)?b.poids+' kg':''],['Kilométrage',num(b.km)?'≈ '+num(b.km).toLocaleString('fr-FR')+' km':''],['État',b.etat],['Entretien',b.entretien]].filter(r=>r[1]);
+   let y=340;const lh=Math.min(96,(H-420)/rows.length);
+   rows.forEach(([k,v])=>{x.strokeStyle=a.mut;x.globalAlpha=.4;x.lineWidth=2;x.beginPath();x.moveTo(64,y);x.lineTo(W-64,y);x.stroke();x.globalAlpha=1;
+     x.font='600 28px Inter';x.fillStyle=a.mut;x.fillText(k,64,y+lh*.6);x.fillStyle=a.ink;let s=36;do{x.font=`600 ${s}px Inter`;s-=2}while(x.measureText(v).width>W-400&&s>20);x.fillText(String(v),340,y+lh*.62);y+=lh});
+   out.push(c)}
+  // closing
+  {const [c,x]=mk();x.fillStyle=a.acc;x.fillRect(0,0,W,H);mark(x,{acc:'#fff'},'#fff');
+   x.fillStyle='#fff';x.textAlign='left';x.font='600 48px "Barlow Condensed"';x.fillText('DISPONIBLE',64,420);
+   const p=eur(b.prix);fit(x,p,260,W-128);x.fillText(p,64,640);
+   x.font='600 38px Inter';['Révisé et prêt à rouler','Expédition assurée en France','Paiement sécurisé · facture'].forEach((t,i)=>x.fillText(t,64,800+i*66));
+   x.fillStyle='#fff';x.fillRect(64,1080,W-128,150);x.fillStyle=a.acc;x.font='800 64px "Barlow Condensed"';x.textAlign='center';x.fillText('ÉCRIVEZ-NOUS EN MESSAGE PRIVÉ',W/2,1178);
+   out.push(c)}
+  return out;
+}
+function queue(){clearTimeout(renderT);renderT=setTimeout(renderSlides,250)}
+async function renderSlides(){
+  const car=$('car');if(!cur){car.innerHTML='';slides=[];return}
+  const cs=await makeSlides(cur);
+  slides.forEach(s=>URL.revokeObjectURL(s.url));
+  slides=await Promise.all(cs.map(c=>new Promise(r=>c.toBlob(bl=>r({blob:bl,url:URL.createObjectURL(bl)}),'image/jpeg',.92))));
+  car.innerHTML=slides.map((s,i)=>`<img src="${s.url}" alt="Diapositive ${i+1} sur ${slides.length}">`).join('');
+}
+
+/* ---------- caption ---------- */
+function tags(b){
+  const base=b.type==='gravel'?['gravel','gravelbike','gravelfrance','bikepacking','gravelride','allroad']:['velodecourse','velodroute','roadbike','cyclisme','roadcycling','cyclingfrance'];
+  const m=(b.marque||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+  return [...base,'velooccasion','veloccasion',b.cadre==='Carbone'&&'velocarbone',m,m&&m+(b.type==='gravel'?'gravel':'bike')].filter(Boolean).map(t=>'#'+t).join(' ');
+}
+function caption(b){
+  if(!b)return'';
+  const L=[`${title(b)}${b.annee?' ('+b.annee+')':''} · taille ${b.taille||'?'}`,'',`${b.etat||'Bon état'}.${b.entretien?' '+b.entretien+'.':''}`,'',
+    b.cadre&&'• Cadre : '+b.cadre,b.groupe&&'• Transmission : '+b.groupe,b.roues&&'• Roues : '+b.roues,num(b.poids)&&'• Poids : '+b.poids+' kg',num(b.km)&&'• Kilométrage : environ '+num(b.km).toLocaleString('fr-FR')+' km',
+    '',`Prix : ${eur(b.prix)}`,'Expédition assurée partout en France, ou remise en main propre dans un atelier partenaire.','Paiement sécurisé, facture fournie.','','Plus de photos ou une question ? Écrivez-nous en message privé.','',tags(b)];
+  return L.filter(l=>l!==false&&l!==0&&l!==undefined&&l!==null).join('\n').replace(/\n{3,}/g,'\n\n');
+}
+
+/* ---------- events ---------- */
+$('list').addEventListener('click',e=>{const t=e.target.closest('.bk');if(t)select(bikes.find(b=>b.id===t.dataset.id))});
+FIELDS.forEach(f=>$('f-'+f).addEventListener('input',()=>{if(!cur)return;cur[f]=$('f-'+f).value;delete cur.sample;$('ban').innerHTML='';save(cur);renderList();renderSum();queue()}));
+$('s-nom').addEventListener('input',()=>{set.nom=$('s-nom').value||'Ma marque';renderSum();saveSet();queue()});
+$('s-amb').addEventListener('change',()=>{set.amb=$('s-amb').value;saveSet();queue()});
+$('add').addEventListener('click',()=>{const b={id:'b'+Date.now().toString(36),marque:'',modele:'',type:'route',annee:'',taille:'',cadre:'Carbone',groupe:'',roues:'',poids:'',km:'',etat:'Très bon état',entretien:'',prix:'',achat:'',statut:'stock',photos:[]};bikes.unshift(b);save(b);select(b);renderSum();$('f-marque').focus()});
+$('del').addEventListener('click',async()=>{
+  if(!cur)return;
+  if($('delq').dataset.id!==cur.id){$('delq').dataset.id=cur.id;$('delq').textContent='Cliquez à nouveau pour confirmer.';return}
+  const b=cur;bikes=bikes.filter(x=>x!==b);persistLocal();if(col)try{await col.doc(b.id).delete()}catch(e){}
+  $('delq').dataset.id='';select(bikes[0]||null);renderSum();
+});
+$('file').addEventListener('change',e=>{addPhotos([...e.target.files]);e.target.value=''});
+$('ph').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!cur)return;const i=+t.dataset.i,ps=cur.photos;
+  if(t.dataset.a==='x')ps.splice(i,1);else{const j=t.dataset.a==='l'?i-1:i+1;if(j<0||j>=ps.length)return;[ps[i],ps[j]]=[ps[j],ps[i]]}
+  save(cur);renderPh();queue()});
+const step=d=>{const c=$('car'),w=c.firstElementChild?.offsetWidth+12||300;c.scrollBy({left:d*w,behavior:'smooth'})};
+$('pv').addEventListener('click',()=>step(-1));$('nx').addEventListener('click',()=>step(1));
+$('car').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+$('regen').addEventListener('click',()=>{$('cap').value=caption(cur)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cap').value);$('capnote').textContent='Légende copiée.'}catch(e){$('cap').select();$('capnote').textContent='Copie bloquée : texte sélectionné, utilisez Copier du menu.'}});
+$('dlb').addEventListener('click',async()=>{
+  if(!cur||!slides.length)return;
+  if(!dl){$('dlnote').textContent='Téléchargement indisponible ici : appui long (téléphone) ou clic droit (ordinateur) sur chaque image pour l\'enregistrer.';return}
+  const base=title(cur).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'velo';let ok=0;
+  for(let i=0;i<slides.length;i++){try{await dl.save({filename:`${base}-${i+1}.jpg`,data:slides[i].blob});ok++}catch(e){break}}
+  $('dlnote').textContent=ok?`${ok} image${ok>1?'s':''} enregistrée${ok>1?'s':''}, dans l'ordre du carrousel.`:'Téléchargement refusé ou annulé.';
+});
+$('ai').addEventListener('click',async()=>{
+  if(!sample||!cur)return;const btn=$('ai');btn.disabled=true;$('capnote').textContent='Claude rédige…';
+  const d=Object.fromEntries(FIELDS.filter(f=>!['achat','statut'].includes(f)).map(f=>[f,cur[f]]));
+  try{
+    const r=await sample(`Tu rédiges la légende Instagram d'un vélo d'occasion haut de gamme vendu par une petite société française nommée "${set.nom}". Ton : passionné, précis, rassurant, sans superlatifs creux. Français. 900 à 1300 caractères. Structure : accroche d'une ligne, 2-3 phrases sur l'état et l'entretien, liste à puces "•" des caractéristiques, prix, phrase sur l'expédition assurée ou la remise en atelier partenaire et le paiement sécurisé, invitation à écrire en message privé, puis une ligne de 12 à 15 hashtags pertinents (FR et EN). Interdit : toute mention de ville, quartier, adresse ou lieu de stockage, et tout chiffre non fourni. Réponds uniquement par la légende.\n\nFiche : ${JSON.stringify(d)}`,{onText:({text})=>{$('cap').value=text}});
+    $('cap').value=r.text;$('capnote').textContent='Rédigé par Claude. Relisez avant de publier.';
+  }catch(e){$('capnote').textContent=e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':'Rédaction indisponible pour le moment.';if(e.code==='not_granted')btn.hidden=true}
+  btn.disabled=false;
+});
+
+/* ---------- boot ---------- */
+function boot(fromCloud){
+  if(!bikes.length&&!fromCloud){try{bikes=JSON.parse(localStorage.getItem('sv-bikes'))||[];set={...set,...JSON.parse(localStorage.getItem('sv-set')||'{}')}}catch(e){}}
+  if(!bikes.length)bikes=structuredClone(SAMPLES);
+  bikes.forEach(b=>b.photos=b.photos||[]);
+  renderSum();select(bikes[0]||null);
+}
+boot(false);sync('Enregistré sur cet appareil');
+(async()=>{
+  if(!window.claude?.use)return;
+  [dl,sample,assets]=await Promise.all(['downloads','sample','assets'].map(n=>claude.use(n).catch(()=>null)));
+  if(sample)$('ai').hidden=false;
+  try{
+    db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null;
+    if(db&&uid){
+      col=db.collection('data/users/'+uid);
+      const timer=setTimeout(()=>sync('Compte injoignable pour l\'instant : enregistré sur cet appareil'),10000);
+      const snap=await col.get();clearTimeout(timer);
+      const got=snap.docs.filter(d=>d.exists);const s=got.find(d=>d.id==='settings');
+      if(s)set={...set,...s.data()};
+      const cloud=got.filter(d=>d.id!=='settings').map(d=>({...structuredClone(d.data()),id:d.id}));
+      if(cloud.length){bikes=cloud.sort((a,b)=>b.id.localeCompare(a.id));boot(true)}
+      else{bikes.filter(b=>!b.sample).forEach(save);renderSum()}
+      sync('Enregistré sur votre compte · synchronisé ordinateur et téléphone');
+    }
+  }catch(e){sync('Enregistré sur cet appareil')}
+})();
+}
+</script>
+</body>
+</html>
