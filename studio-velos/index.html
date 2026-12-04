@@ -71,7 +71,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <body>
 <header>
   <div>
-    <h1 id="brandT">Seconde <span>Échappée</span></h1>
+    <h1 id="brandT">Rideloop</h1>
     <div class="sync" id="sync">Chargement…</div>
   </div>
   <div class="sum" id="sum"></div>
@@ -148,6 +148,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <hr>
       <div class="grid">
         <label>Nom de la marque<input id="s-nom"></label>
+        <label>Compte Instagram<input id="s-handle" placeholder="@rideloop_cc"></label>
         <label>Ambiance<select id="s-amb"><option value="carbone">Carbone</option><option value="craie">Craie</option><option value="gravier">Gravier</option></select></label>
       </div>
       <hr>
@@ -165,7 +166,8 @@ const SAMPLES=[
  {id:'b-ex1',sample:true,marque:'Canyon',modele:'Ultimate CF SL 8',type:'route',annee:'2022',taille:'M (56)',cadre:'Carbone',groupe:'Shimano Ultegra 11v, freins à disque',roues:'DT Swiss P1800, pneus Continental GP5000',poids:'8,1',km:'4200',etat:'Très bon état',entretien:'Révisé en atelier, chaîne et plaquettes neuves',prix:'1900',achat:'1750',statut:'publie',photos:[]},
  {id:'b-ex2',sample:true,marque:'Specialized',modele:'Crux Comp',type:'gravel',annee:'2023',taille:'54',cadre:'Carbone',groupe:'SRAM Rival XPLR AXS 1×12',roues:'Roval Terra C, pneus Pathfinder 42 mm',poids:'8,9',km:'1800',etat:'Comme neuf',entretien:'Tubeless refait, purge des freins faite',prix:'2400',achat:'2150',statut:'stock',photos:[]}];
 const $=id=>document.getElementById(id);
-let bikes=[],cur=null,set={nom:'Seconde Échappée',amb:'carbone'};
+let bikes=[],cur=null,set={nom:'Rideloop',handle:'@rideloop_cc',amb:'carbone'};
+const mig=()=>{if(!set.nom||set.nom==='Seconde Échappée')set.nom='Rideloop';if(!set.handle)set.handle='@rideloop_cc'};
 let db=null,uid=null,assets=null,dl=null,sample=null,col=null;
 const local=new Map(); // photo id -> object URL for unsynced photos
 const saveT={};let renderT=null,slides=[];
@@ -193,7 +195,7 @@ function renderSum(){
   const live=bikes.filter(b=>b.statut!=='vendu');
   const val=live.reduce((s,b)=>s+num(b.prix),0),mg=live.reduce((s,b)=>s+num(b.prix)-num(b.achat),0);
   $('sum').innerHTML=[[live.length,'vélos à vendre'],[eur(val),'valeur affichée'],[eur(mg),'marge visée']].map(([a,b])=>`<div><b>${esc(a)}</b><small>${b}</small></div>`).join('');
-  const n=set.nom.trim().split(' ');$('brandT').innerHTML=esc(n.slice(0,-1).join(' '))+(n.length>1?' ':'')+'<span>'+esc(n.at(-1))+'</span>';
+  $('brandT').innerHTML=esc(set.nom)+(set.handle?' <span style="font-size:.55em">'+esc(set.handle)+'</span>':'');
 }
 function renderList(){
   $('list').innerHTML=bikes.map(b=>`<button class="bk" data-id="${esc(b.id)}" aria-current="${b===cur}"><span class="dot" style="background:${ST[b.statut]?.[1]||'#888'}"></span><span class="n">${esc(title(b))}</span><span class="p">${esc(eur(b.prix))}</span><span class="s">${esc(ST[b.statut]?.[0]||'')} · ${b.type==='gravel'?'Gravel':'Route'} · ${esc(b.taille||'?')}${b.sample?' · exemple':''}</span></button>`).join('')||'<p class="note">Aucun vélo. Ajoutez le premier.</p>';
@@ -202,7 +204,7 @@ function fillForm(){
   const on=!!cur;$('form').style.opacity=on?1:.5;
   FIELDS.forEach(f=>{const el=$('f-'+f);el.value=cur?.[f]??'';el.disabled=!on});
   $('ban').innerHTML=cur?.sample?'<div class="banner">Fiche d\'exemple : remplacez les valeurs par celles d\'un de vos vélos, ou supprimez-la.</div>':'';
-  $('s-nom').value=set.nom;$('s-amb').value=set.amb;$('delq').textContent='';
+  $('s-nom').value=set.nom;$('s-handle').value=set.handle||'';$('s-amb').value=set.amb;$('delq').textContent='';
   renderPh();
 }
 function renderPh(){
@@ -264,7 +266,8 @@ async function makeSlides(b){
    let cx=64;x.font='600 32px Inter';chips.forEach(t=>{const w=x.measureText(t).width+40;if(cx+w>W-64)return;x.strokeStyle=ink;x.lineWidth=3;x.strokeRect(cx,H-150,w,64);x.fillStyle=ink;x.fillText(t,cx+20,H-107);cx+=w+16});
    out.push(c)}
   // photos
-  imgs.slice(1,7).forEach(img=>{const [c,x]=mk();cover(x,img);x.font='800 34px "Barlow Condensed"';x.textAlign='right';x.fillStyle='rgba(0,0,0,.45)';const w=x.measureText(set.nom.toUpperCase()).width+40;x.fillRect(W-40-w,H-96,w,56);x.fillStyle='#fff';x.fillText(set.nom.toUpperCase(),W-60,H-56);out.push(c)});
+  const wm=(set.handle||set.nom).toUpperCase();
+  imgs.slice(1,7).forEach(img=>{const [c,x]=mk();cover(x,img);x.font='800 34px "Barlow Condensed"';x.textAlign='right';x.fillStyle='rgba(0,0,0,.45)';const w=x.measureText(wm).width+40;x.fillRect(W-40-w,H-96,w,56);x.fillStyle='#fff';x.fillText(wm,W-60,H-56);out.push(c)});
   // spec sheet
   {const [c,x]=mk();x.fillStyle=a.bg;x.fillRect(0,0,W,H);mark(x,a,a.ink);
    x.fillStyle=a.ink;x.textAlign='left';x.font='800 96px "Barlow Condensed"';x.fillText('Fiche technique',64,250);
@@ -278,6 +281,7 @@ async function makeSlides(b){
    x.fillStyle='#fff';x.textAlign='left';x.font='600 48px "Barlow Condensed"';x.fillText('DISPONIBLE',64,420);
    const p=eur(b.prix);fit(x,p,260,W-128);x.fillText(p,64,640);
    x.font='600 38px Inter';['Révisé et prêt à rouler','Expédition assurée en France','Paiement sécurisé · facture'].forEach((t,i)=>x.fillText(t,64,800+i*66));
+   if(set.handle){x.font='800 54px "Barlow Condensed"';x.fillText(set.handle.toUpperCase(),64,1010)}
    x.fillStyle='#fff';x.fillRect(64,1080,W-128,150);x.fillStyle=a.acc;x.font='800 64px "Barlow Condensed"';x.textAlign='center';x.fillText('ÉCRIVEZ-NOUS EN MESSAGE PRIVÉ',W/2,1178);
    out.push(c)}
   return out;
@@ -295,7 +299,8 @@ async function renderSlides(){
 function tags(b){
   const base=b.type==='gravel'?['gravel','gravelbike','gravelfrance','bikepacking','gravelride','allroad']:['velodecourse','velodroute','roadbike','cyclisme','roadcycling','cyclingfrance'];
   const m=(b.marque||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-  return [...base,'velooccasion','veloccasion',b.cadre==='Carbone'&&'velocarbone',m,m&&m+(b.type==='gravel'?'gravel':'bike')].filter(Boolean).map(t=>'#'+t).join(' ');
+  const own=(set.nom||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return [own,...base,'velooccasion','veloccasion',b.cadre==='Carbone'&&'velocarbone',m,m&&m+(b.type==='gravel'?'gravel':'bike')].filter(Boolean).map(t=>'#'+t).join(' ');
 }
 function caption(b){
   if(!b)return'';
@@ -309,6 +314,7 @@ function caption(b){
 $('list').addEventListener('click',e=>{const t=e.target.closest('.bk');if(t)select(bikes.find(b=>b.id===t.dataset.id))});
 FIELDS.forEach(f=>$('f-'+f).addEventListener('input',()=>{if(!cur)return;cur[f]=$('f-'+f).value;delete cur.sample;$('ban').innerHTML='';save(cur);renderList();renderSum();queue()}));
 $('s-nom').addEventListener('input',()=>{set.nom=$('s-nom').value||'Ma marque';renderSum();saveSet();queue()});
+$('s-handle').addEventListener('input',()=>{let h=$('s-handle').value.trim();if(h&&!h.startsWith('@'))h='@'+h;set.handle=h;renderSum();saveSet();queue()});
 $('s-amb').addEventListener('change',()=>{set.amb=$('s-amb').value;saveSet();queue()});
 $('add').addEventListener('click',()=>{const b={id:'b'+Date.now().toString(36),marque:'',modele:'',type:'route',annee:'',taille:'',cadre:'Carbone',groupe:'',roues:'',poids:'',km:'',etat:'Très bon état',entretien:'',prix:'',achat:'',statut:'stock',photos:[]};bikes.unshift(b);save(b);select(b);renderSum();$('f-marque').focus()});
 $('del').addEventListener('click',async()=>{
@@ -348,7 +354,7 @@ function boot(fromCloud){
   if(!bikes.length&&!fromCloud){try{bikes=JSON.parse(localStorage.getItem('sv-bikes'))||[];set={...set,...JSON.parse(localStorage.getItem('sv-set')||'{}')}}catch(e){}}
   if(!bikes.length)bikes=structuredClone(SAMPLES);
   bikes.forEach(b=>b.photos=b.photos||[]);
-  renderSum();select(bikes[0]||null);
+  mig();renderSum();select(bikes[0]||null);
 }
 boot(false);sync('Enregistré sur cet appareil');
 (async()=>{
